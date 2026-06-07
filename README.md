@@ -28,17 +28,17 @@ cd wayland-spice-clipboard-fix
 ## Configuration
 
 1. Set up a custom keyboard shortcut for triggering clipboard forwarding:
-   * Name: Forward Clipboard
-   * Command:
+   - Name: Forward Clipboard
+   - Command:
      ```bash
      echo > /tmp/wayland-spice-clipboard-fix-trigger
      ```
-   * Key Combination: Ctrl+Alt, same as the default grab keys for virt-manager.
+   - Key Combination: Ctrl+Alt, same as the default grab keys for virt-manager.
 2. Set up an item in the Application Launcher (Right-Click > Edit Applications) to trigger it via mouse input:
-   * Name: Forward Clipboard
-   * Program: /bin/sh
-   * Command-line arguments:
-     ```sh
+   - Name: Forward Clipboard
+   - Program: /bin/sh
+   - Command-line arguments:
+     ```bash
      -c 'echo > /tmp/wayland-spice-clipboard-fix-trigger'
      ```
 
