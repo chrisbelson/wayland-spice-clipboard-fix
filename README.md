@@ -25,6 +25,29 @@ cd wayland-spice-clipboard-fix
 ./install.sh
 ```
 
+## Configuration
+
+1. Set up a custom keyboard shortcut for triggering clipboard forwarding:
+   * Name: Forward Clipboard
+   * Command:
+     ```bash
+     echo > /tmp/wayland-spice-clipboard-fix-trigger
+     ```
+   * Key Combination: Ctrl+Alt, same as the default grab keys for virt-manager.
+2. Set up an item in the Application Launcher (Right-Click > Edit Applications) to trigger it via mouse input:
+   * Name: Forward Clipboard
+   * Program: /bin/sh
+   * Command-line arguments:
+     ```sh
+     -c 'echo > /tmp/wayland-spice-clipboard-fix-trigger'
+     ```
+
+## Usage
+
+Once you've configured the keyboard shortcut, the clipboard should be forwarded every time you break focus from the guest via the grab keys.
+
+If you're doing a lot of mouse-heavy tasks, you may use the application launcher item, which can be pinned to the task manager at the bottom.
+
 ## Requirements
 
 - Fedora with Wayland
