@@ -28,9 +28,16 @@ else
             X11_DISPLAY=":0"
         fi
     fi
+    
+    # Export detected X11 Display
+    export DISPLAY="$X11_DISPLAY"
 fi
 
-export DISPLAY="$X11_DISPLAY"
+if [ -z "$XAUTHORITY" ]; then
+    echo XAUTHORITY environment variable was not available when this service started, restarting...
+    exit 1
+fi
+
 
 echo "Starting clipboard bridge"
 echo "Using display: $DISPLAY"

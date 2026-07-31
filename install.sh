@@ -16,22 +16,26 @@ echo "Installing dependencies..."
 sudo dnf install -y wl-clipboard xclip spice-vdagent
 
 echo "Installing bridge script..."
-sudo cp scripts/wayland-spice-clipboard /usr/local/bin/
-sudo chmod +x /usr/local/bin/wayland-spice-clipboard
+mkdir -p ~/.local/bin/
+cp scripts/wayland-spice-clipboard ~/.local/bin/
+chmod +x ~/.local/bin/wayland-spice-clipboard
 
 echo "Setting up service..."
 mkdir -p ~/.config/systemd/user
 cp systemd/wayland-spice-clipboard.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable wayland-spice-clipboard.service
-systemctl --user start wayland-spice-clipboard.service
+systemctl --user enable --now wayland-spice-clipboard.service
 
-echo "Setting up spice agent..."
-./scripts/setup-spice-autostart.sh
+echo "Installing sync command..."
+cp scripts/syncclip ~/.local/bin/
+chmod +x ~/.local/bin/syncclip
 
-sudo systemctl enable spice-vdagentd
-sudo systemctl start spice-vdagentd
+#echo "Setting up spice agent..."
+#./scripts/setup-spice-autostart.sh
+
+sudo systemctl enable --now spice-vdagentd
 
 echo "Installation complete!"
 echo "Check status: systemctl --user status wayland-spice-clipboard.service"
 echo "Monitor logs: journalctl --user -u wayland-spice-clipboard.service -f"
+echo "Trigger sync: syncclip"
