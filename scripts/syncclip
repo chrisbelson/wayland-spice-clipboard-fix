@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+
+echo > /tmp/wayland-spice-clipboard-fix-trigger
+echo Sent clipboard sync signal.

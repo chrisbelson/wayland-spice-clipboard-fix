@@ -4,9 +4,9 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/wayland-spice-clipboard
+ExecStart=%h/.local/bin/wayland-spice-clipboard
 Restart=always
-RestartSec=5
+RestartSec=3
 
 [Install]
 WantedBy=default.target

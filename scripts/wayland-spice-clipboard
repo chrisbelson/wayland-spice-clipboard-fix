@@ -1,4 +1,7 @@
 #!/bin/bash
+set -e
+
+TRIGGER_PIPE=/tmp/wayland-spice-clipboard-fix-trigger
 
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export WAYLAND_DISPLAY="wayland-0"
@@ -25,9 +28,16 @@ else
             X11_DISPLAY=":0"
         fi
     fi
+    
+    # Export detected X11 Display
+    export DISPLAY="$X11_DISPLAY"
 fi
 
-export DISPLAY="$X11_DISPLAY"
+if [ -z "$XAUTHORITY" ]; then
+    echo XAUTHORITY environment variable was not available when this service started, restarting...
+    exit 1
+fi
+
 
 echo "Starting clipboard bridge"
 echo "Using display: $DISPLAY"
@@ -45,9 +55,14 @@ if ! xclip -version >/dev/null 2>&1; then
     done
 fi
 
+# Make pipe if it doesn't exist already.
+[ -p $TRIGGER_PIPE ] || mkfifo $TRIGGER_PIPE
 last_clipboard=""
 
 while true; do
+    # Wait for pipe to be written to.
+    read < $TRIGGER_PIPE
+    
     current_clipboard=$(wl-paste --no-newline 2>/dev/null || true)
     
     if [ "$current_clipboard" != "$last_clipboard" ] && [ -n "$current_clipboard" ]; then
@@ -56,5 +71,6 @@ while true; do
         last_clipboard="$current_clipboard"
     fi
     
+    # Safety
     sleep 1
 done

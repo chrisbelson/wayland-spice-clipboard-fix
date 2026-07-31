@@ -25,9 +25,26 @@ cd wayland-spice-clipboard-fix
 ./install.sh
 ```
 
+## Configuration
+
+1. Set up a custom keyboard shortcut for triggering clipboard forwarding:
+   - Name: Forward Clipboard
+   - Command: `syncclip`
+   - Key Combination: Ctrl+Alt, same as the default grab keys for virt-manager.
+2. Set up an item in the Application Launcher (Right-Click > Edit Applications) to trigger it via mouse input:
+   - Name: Forward Clipboard
+   - Program: `syncclip`
+   - Submenu: Utilities
+
+## Usage
+
+Once you've configured the keyboard shortcut, the clipboard should be forwarded every time you break focus from the guest via the grab keys.
+
+If you're doing a lot of mouse-heavy tasks, you may use the application launcher item, which can be pinned to the task manager at the bottom.
+
 ## Requirements
 
-- Fedora with Wayland
+- Fedora-based with Wayland
 - SPICE virtualization
 - KDE Plasma (tested with Plasma 6)
 
@@ -55,7 +72,7 @@ journalctl --user -u wayland-spice-clipboard.service -f
 
 1. Bridge monitors Wayland clipboard with wl-paste
 2. Auto-detects correct X11 display
-3. Forwards clipboard content to X11 via xclip  
+3. Forwards clipboard content to X11 via xclip
 4. spice-vdagent reads X11 clipboard and syncs to host
 5. systemd manages the bridge service lifecycle
 
@@ -67,6 +84,7 @@ See docs/README.md for common issues and solutions.
 
 Tested on:
 - Fedora 42 + KDE Plasma 6 + Wayland
+- AlmaLinux 10.2
 - SPICE/QXL virtualization
 - QEMU/KVM
 
