@@ -1,0 +1,99 @@
+#!/bin/bash
+set -euo pipefail
+
+# One-shot SPICE clipboard sync for Wayland.
+#
+# Run this on demand (e.g. bound to a keyboard shortcut). It replaces the
+# every-second polling bridge, which briefly defocused the Windows guest
+# on each sync.
+
+usage() {
+    cat <<'EOF'
+Usage: spice-clipboard-once [action]
+
+Actions:
+  sync       Wayland -> X11 clipboard (guest to host)
+  sync-back  X11 -> Wayland clipboard (host to guest)
+  help       Show this help
+EOF
+}
+
+detect_displays() {
+    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+    if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        for sock in "$runtime_dir"/wayland-*; do
+            if [ -S "$sock" ]; then
+                export WAYLAND_DISPLAY="${sock##*/}"
+                break
+            fi
+        done
+    fi
+
+    if [ -z "${DISPLAY:-}" ]; then
+        if [ -S /tmp/.X11-unix/X0 ]; then
+            export DISPLAY=:0
+        else
+            local sock
+            for sock in /tmp/.X11-unix/X*; do
+                if [ -S "$sock" ]; then
+                    export DISPLAY=":${sock##*/X}"
+                    break
+                fi
+            done
+        fi
+    fi
+
+    if [ -z "${DISPLAY:-}" ]; then
+        echo "error: no X11 display found" >&2
+        exit 1
+    fi
+}
+
+need_wayland() {
+    if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        echo "error: no Wayland display found" >&2
+        exit 1
+    fi
+}
+
+need_cmds() {
+    local cmd
+    for cmd in "$@"; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            echo "error: required command '$cmd' not found" >&2
+            exit 1
+        fi
+    done
+}
+
+sync_wayland_to_x() {
+    detect_displays
+    need_wayland
+    need_cmds wl-paste xclip
+    wl-paste --type text | xclip -selection clipboard
+}
+
+sync_x_to_wayland() {
+    detect_displays
+    need_wayland
+    need_cmds xclip wl-copy
+    xclip -selection clipboard -o | wl-copy --type text
+}
+
+action="${1:-sync}"
+case "$action" in
+    sync|wayland-to-x)
+        sync_wayland_to_x
+    ;;
+    sync-back|x-to-wayland|host-to-guest)
+        sync_x_to_wayland
+    ;;
+    help|-h|--help)
+        usage
+    ;;
+    *)
+        usage >&2
+        exit 1
+    ;;
+esac
